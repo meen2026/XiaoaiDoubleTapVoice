@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Decode tested APK
+        run: base64 -d tools/XiaoaiDoubleTapVoice.apk.b64 > XiaoaiDoubleTapVoice.apk
+
+      - name: Verify APK
+        run: |
+          test -s XiaoaiDoubleTapVoice.apk
+          sha256sum XiaoaiDoubleTapVoice.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: XiaoaiDoubleTapVoice v1.0.0
+          body: |
+            小爱双击语音 v1.0.0
+
+            验证环境（实际验证通过）：
+            - 手机：小米 17 Pro Max（2509FPN0BC / popsicle）
+            - 系统：HyperOS OS4.0.8.0.XPBCNXM / Android 17（SDK 37）
+            - 小爱同学：8.2.90.11316（versionCode 508002090）
+            - LSPosed：2.2.2 / API 102
+            - KernelSU 3.3.2 + Zygisk Next 1.5.3
+
+            功能：双击底部手势提示线，直接进入超级小爱语音输入，不弹文字键盘。
+            安装前请阅读仓库 README；需要 KernelSU 或 Magisk + LSPosed + Zygisk。
+          files: XiaoaiDoubleTapVoice.apk
