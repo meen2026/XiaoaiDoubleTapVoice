@@ -1,0 +1,57 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build debug APK
+        run: gradle assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk XiaoaiDoubleTapVoice.apk
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: XiaoaiDoubleTapVoice-debug
+          path: XiaoaiDoubleTapVoice.apk
+          if-no-files-found: error
+
+      - name: Publish release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: XiaoaiDoubleTapVoice v1.0.0
+          body: |
+            小爱双击语音 v1.0.0
+
+            双击底部手势提示线，直接进入超级小爱语音输入。
+            已验证：小米 17 Pro Max / HyperOS 4.0.8 / Android 17 / 小爱 8.2.90.11316 / LSPosed 2.2.2。
+
+            安装前请阅读仓库 README；需要 KernelSU 或 Magisk + LSPosed + Zygisk。
+          files: XiaoaiDoubleTapVoice.apk
