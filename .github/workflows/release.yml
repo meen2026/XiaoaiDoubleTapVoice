@@ -16,13 +16,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Decode tested APK
-        run: base64 -d tools/XiaoaiDoubleTapVoice.apk.b64 > XiaoaiDoubleTapVoice.apk
+      - name: Download tested APK
+        run: |
+          curl -L --fail --retry 3 \
+            "https://aka.doubaocdn.com/s/LhyL5wUvcS" \
+            -o XiaoaiDoubleTapVoice.apk
 
       - name: Verify APK
         run: |
           test -s XiaoaiDoubleTapVoice.apk
-          sha256sum XiaoaiDoubleTapVoice.apk
+          echo "c7c2522070ff4994e6188b5e0af7b95b9f0aafda575ff96c52abf2c3da02d3d3  XiaoaiDoubleTapVoice.apk" | sha256sum -c -
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
